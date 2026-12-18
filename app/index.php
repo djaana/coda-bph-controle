@@ -30,6 +30,9 @@ $botChoice = 0;
 $botMessage = '';
 $winMessage = '';
 
+if (!filter_var($take, FILTER_VALIDATE_INT)) $take = '';
+if (!filter_var($remaining, FILTER_VALIDATE_INT)) $remaining = DEFAULT_MATCHES_AMOUNT;
+
 if (!empty($take) && $_SERVER['REQUEST_METHOD'] === 'POST') {
   $remaining = removeMatch($take, $remaining);
   $playerPlayed = true;
