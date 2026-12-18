@@ -26,7 +26,7 @@ function makeBotChoice(): int {
 $reset = $_POST['reset'] ?? '';
 $take = $_POST['take'] ?? '';
 $remaining = $_POST['remaining'] ?? DEFAULT_MATCHES_AMOUNT;
-$botMessage = $_POST['historique'] ?? '';
+$historique = $_POST['historique'] ?? '';
 $playerPlayed = false;
 $botChoice = 0;
 $winMessage = '';
@@ -34,7 +34,7 @@ $winMessage = '';
 if (!empty($reset)) {
   $remaining = DEFAULT_MATCHES_AMOUNT;
   $take = '';
-  $botMessage = '';
+  $historique = '';
 }
 
 if (!filter_var($take, FILTER_VALIDATE_INT)) $take = '';
@@ -42,12 +42,13 @@ if (!filter_var($remaining, FILTER_VALIDATE_INT)) $remaining = DEFAULT_MATCHES_A
 
 if (!empty($take) && $_SERVER['REQUEST_METHOD'] === 'POST') {
   $remaining = removeMatch($take, $remaining);
+  $historique .= "Vous retirez $take allumettes<br>";
   $playerPlayed = true;
 }
 
 if ($playerPlayed && $remaining) {
   $botChoice = makeBotChoice();
-  $botMessage .= "PHP retire $botChoice allumettes<br>";
+  $historique .= "PHP retire $botChoice allumettes<br>";
   $remaining = removeMatch($botChoice, $remaining);
   $playerPlayed = false;
 }
@@ -64,7 +65,7 @@ $html = <<<HTML
   $remaining
 </div>
 <div>
-  $botMessage<br>
+  $historique<br>
   $winMessage
 </div>
 <form action="/" method="POST">
@@ -73,7 +74,7 @@ $html = <<<HTML
   <button name="take" value="3">3</button>
   <button name="reset" value="reset">Réinitialiser</button>
   <input type="hidden" name="remaining" value="{$remaining}">
-  <input type="hidden" name="historique" value="{$botMessage}">
+  <input type="hidden" name="historique" value="{$historique}">
 </form>
 HTML;
 
