@@ -2,8 +2,68 @@
 
 require_once 'inc/page.inc.php';
 
+const DEFAULT_MATCHES_AMOUNT = 21;
+const CHOICES = [
+  1,
+  2,
+  3
+];
+
+function generateMatchesString(int $amount): string {
+  return str_repeat('| ', $amount);
+};
+
+function removeMatch(int $amount, int $remaining): int {
+  $result = $remaining -= $amount;
+  if ($result < 0) $result = 0;
+  return $result;
+}
+
+function makeBotChoice(): int {
+  return CHOICES[rand(0, count(CHOICES) - 1)];
+}
+
+$take = $_POST['take'] ?? '';
+$remaining = $_POST['remaining'] ?? DEFAULT_MATCHES_AMOUNT;
+$playerPlayed = false;
+$botChoice = 0;
+$botMessage = '';
+$winMessage = '';
+
+if (!empty($take) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+  $remaining = removeMatch($take, $remaining);
+  $playerPlayed = true;
+}
+
+if ($playerPlayed && $remaining) {
+  $botChoice = makeBotChoice();
+  $botMessage = "PHP retire $botChoice allumettes";
+  $remaining = removeMatch($botChoice, $remaining);
+  $playerPlayed = false;
+}
+
+if (!$remaining) $winMessage = ($playerPlayed ? "Vous" : "PHP") . " a gagné la partie!";
+
+$matchesString = generateMatchesString($remaining);
+
 $page = new HTMLPage('Le jeu des allumettes');
 
-// À vous de jouer : le jeu se construit ici.
+$html = <<<HTML
+<div>
+  $matchesString<br>
+  $remaining
+</div>
+<div>
+  $botMessage<br>
+  $winMessage
+</div>
+<form action="/" method="POST">
+  <button name="take" value="1">1</button>
+  <button name="take" value="2">2</button>
+  <button name="take" value="3">3</button>
+  <input type="hidden" name="remaining" value="{$remaining}">
+</form>
+HTML;
 
+$page->addContent($html);
 echo $page->render();
