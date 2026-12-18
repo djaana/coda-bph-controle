@@ -23,12 +23,18 @@ function makeBotChoice(): int {
   return CHOICES[rand(0, count(CHOICES) - 1)];
 }
 
+$reset = $_POST['reset'] ?? '';
 $take = $_POST['take'] ?? '';
 $remaining = $_POST['remaining'] ?? DEFAULT_MATCHES_AMOUNT;
 $playerPlayed = false;
 $botChoice = 0;
 $botMessage = '';
 $winMessage = '';
+
+if (!empty($reset)) {
+  $remaining = DEFAULT_MATCHES_AMOUNT;
+  $take = '';
+}
 
 if (!filter_var($take, FILTER_VALIDATE_INT)) $take = '';
 if (!filter_var($remaining, FILTER_VALIDATE_INT)) $remaining = DEFAULT_MATCHES_AMOUNT;
@@ -64,6 +70,7 @@ $html = <<<HTML
   <button name="take" value="1">1</button>
   <button name="take" value="2">2</button>
   <button name="take" value="3">3</button>
+  <button name="reset" value="reset">Réinitialiser</button>
   <input type="hidden" name="remaining" value="{$remaining}">
 </form>
 HTML;
